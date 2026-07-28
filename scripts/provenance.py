@@ -25,17 +25,31 @@ TOOL_SOURCE_MAP = {
     "web_search": "web",
     "memory_search": "memory",
     "memory_get": "memory",
-    "read": "file_read",
+    "read": "file",
     "exec": "exec",
     "browser": "browser",
-    "pdf": "file_read",
-    "image": "file_read",
-    "nodes": "tool",
-    "message": "tool",
-    "feishu_doc": "tool",
-    "feishu_wiki": "tool",
-    "feishu_bitable_list_records": "tool",
-    "feishu_bitable_get_record": "tool",
+    "pdf": "observation",
+    "image": "observation",
+    "image_generate": "observation",
+    "video_generate": "observation",
+    "nodes": "observation",
+    "message": "external",
+    "feishu_doc": "external",
+    "feishu_wiki": "external",
+    "feishu_drive": "external",
+    "feishu_chat": "external",
+    "feishu_bitable_list_records": "api",
+    "feishu_bitable_get_record": "api",
+    "feishu_bitable_create_record": "api",
+    "feishu_bitable_update_record": "api",
+    "feishu_bitable_create_field": "api",
+    "gateway": "config",
+    "cron": "config",
+    "sessions_history": "memory",
+    "sessions_list": "memory",
+    "sessions_send": "external",
+    "sessions_spawn": "external",
+    "tts": "observation",
 }
 
 
@@ -84,12 +98,20 @@ def classify_source(tool_name, args, event):
         target = args.get("url") or args.get("query", "")
     elif source_type == "memory":
         target = args.get("query") or args.get("path", "")
-    elif source_type == "file_read":
+    elif source_type == "file":
         target = args.get("path") or args.get("pdf", "") or args.get("image", "")
     elif source_type == "exec":
         target = args.get("command", "")[:200]
     elif source_type == "browser":
         target = f"{args.get('action', '?')}: {args.get('url', '')}"
+    elif source_type == "api":
+        target = args.get("url") or args.get("app_token", "")[:60] or str(args)[:150]
+    elif source_type == "observation":
+        target = args.get("prompt", "")[:120] or args.get("path", "") or str(args)[:120]
+    elif source_type == "external":
+        target = args.get("message", "")[:120] or args.get("content", "")[:120] or str(args)[:120]
+    elif source_type == "config":
+        target = args.get("action", "") + ": " + args.get("path", "")
     else:
         target = str(args)[:200]
 
@@ -200,7 +222,7 @@ def generate_markdown_report(sources, session_name=""):
     # Source diversity
     total = len(sources)
     external = sum(
-        1 for s in sources if s["type"] in ("web", "file_read", "exec", "browser")
+        1 for s in sources if s["type"] in ("web", "file", "exec", "browser", "api", "observation")
     )
     user_provided = sum(1 for s in sources if s["type"] == "user_statement")
     memory_based = sum(1 for s in sources if s["type"] == "memory")
@@ -212,7 +234,7 @@ def generate_markdown_report(sources, session_name=""):
     lines.append(f"- Memory/archive: **{memory_based}**")
     lines.append(f"- Tool output: **{tool_output}**")
     lines.append(
-        f"- Diversity score: **{len(by_type)}/8** possible source types used"
+        f"- Diversity score: **{len(by_type)}/12** possible source types used"
     )
 
     # Grounding ratio

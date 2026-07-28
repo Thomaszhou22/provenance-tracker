@@ -12,7 +12,7 @@ Provenance Tracker fixes this. Every factual claim gets an inline citation. Ever
 
 - Appends inline source citations `[1]`, `[2]` to factual claims in agent replies
 - Generates a collapsible source list at the end of each substantive reply
-- Tags each source by type: `[user]`, `[web]`, `[file]`, `[tool]`, `[memory]`, `[inference]`, `[training]`
+- Tags each source by type: `[user]`, `[web]`, `[file]`, `[exec]`, `[api]`, `[browser]`, `[observation]`, `[memory]`, `[external]`, `[calculation]`, `[inference]`, `[training]`
 - Flags unverified claims (training-data-only with no external confirmation)
 - Includes Python scripts to analyze session history and verify specific claims
 
@@ -23,8 +23,13 @@ Provenance Tracker fixes this. Every factual claim gets an inline citation. Ever
 | `[user]` | User stated it in conversation | Highest |
 | `[web]` | Fetched live from a URL | High |
 | `[file]` | Read from a file on disk | High |
-| `[tool]` | Tool output (exec, browser, etc.) | Medium-high |
+| `[exec]` | Shell command output, reproducible | High |
+| `[api]` | External API returned structured data | High |
+| `[browser]` | Observed via browser snapshot/screenshot | Medium-high |
+| `[observation]` | Media analysis (image, PDF, video) | Medium-high |
 | `[memory]` | From workspace memory files | Medium (may be outdated) |
+| `[external]` | Untrusted inbound content (email, chat) | Variable (needs verification) |
+| `[calculation]` | Agent's own computation | Lower (may have errors) |
 | `[inference]` | Agent derived it from other sources | Lower |
 | `[training]` | Model parametric knowledge | Lowest (cannot verify) |
 
