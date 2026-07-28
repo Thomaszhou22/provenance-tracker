@@ -1,20 +1,75 @@
 # Provenance Tracker
 
-Track the source of every factual claim in your AI agent's output.
+<div align="center">
 
-## Why
+[English](#english) | [中文](./README_CN.md)
+
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Thomaszhou22/provenance-tracker?style=social)](https://github.com/Thomaszhou22/provenance-tracker/stargazers)
+
+</div>
+
+---
+
+<a id="english"></a>
+
+## Introduction
 
 AI agents confidently state facts every day. But when the user asks "where did you get that number?", the agent has no answer. Information comes from web pages, memory files, user conversations, tool output, or the model's training data, and the agent never tells you which is which.
 
 Provenance Tracker fixes this. Every factual claim gets an inline citation. Every reply ends with a source list. The user can see exactly which parts of the answer are grounded in evidence versus which are the agent's inference or recall.
 
-## What It Does
+## Features
 
-- Appends inline source citations `[1]`, `[2]` to factual claims in agent replies
-- Generates a collapsible source list at the end of each substantive reply
-- Tags each source by type: `[user]`, `[web]`, `[file]`, `[exec]`, `[api]`, `[browser]`, `[observation]`, `[memory]`, `[external]`, `[calculation]`, `[inference]`, `[training]`
-- Flags unverified claims (training-data-only with no external confirmation)
-- Includes Python scripts to analyze session history and verify specific claims
+- **Inline citations** — Appends `[1]`, `[2]` markers to factual claims in agent replies
+- **Source list** — Generates a collapsible source list at the end of each substantive reply
+- **12 source types** — Tags every source: `[user]`, `[web]`, `[file]`, `[exec]`, `[api]`, `[browser]`, `[observation]`, `[memory]`, `[external]`, `[calculation]`, `[inference]`, `[training]`
+- **Hallucination flags** — Flags unverified claims that rely on training data only
+- **Session analysis** — Python scripts to analyze session history and generate provenance reports
+- **Claim verification** — Trace where any specific claim came from
+
+## Live Demo
+
+### Before (without Provenance Tracker)
+
+```
+User: What backend does sub-tracker use?
+
+Agent: sub-tracker uses Supabase as the backend. The project ID
+is atlcfajejgwfhealkztd. It's deployed on Vercel. Tech stack
+is React + TypeScript + Tailwind CSS + Recharts.
+```
+
+Problem: the user has no way to tell which facts are verified and which might be outdated or fabricated.
+
+### After (with Provenance Tracker)
+
+```
+User: What backend does sub-tracker use?
+
+Agent: sub-tracker uses Supabase as the backend [1], with
+project ID atlcfajejgwfhealkztd [1]. It's deployed on
+Vercel [1]. The tech stack is React + TypeScript + Tailwind
+CSS [1] + Recharts [2]. Last updated around April 2026 [1].
+
+---
+Sources:
+[1] [memory] MEMORY.md, sub-tracker project section
+[2] [inference] Recharts inferred from MEMORY.md tech stack
+    description
+```
+
+### Why It Matters
+
+Every claim has a numbered source. The user can instantly check:
+
+| Claim | Source | Confidence |
+|-------|--------|------------|
+| Supabase project ID | MEMORY.md | High (directly verifiable) |
+| Tech stack | MEMORY.md | High |
+| Recharts usage | Inferred from memory | Medium (may be outdated) |
+
+If the agent fabricates a number from training data, the source tag shows `[training]`, confidence drops to lowest, and the user spots it immediately.
 
 ## Source Types
 
@@ -28,7 +83,7 @@ Provenance Tracker fixes this. Every factual claim gets an inline citation. Ever
 | `[browser]` | Observed via browser snapshot/screenshot | Medium-high |
 | `[observation]` | Media analysis (image, PDF, video) | Medium-high |
 | `[memory]` | From workspace memory files | Medium (may be outdated) |
-| `[external]` | Untrusted inbound content (email, chat) | Variable (needs verification) |
+| `[external]` | Untrusted inbound content (email, chat) | Variable |
 | `[calculation]` | Agent's own computation | Lower (may have errors) |
 | `[inference]` | Agent derived it from other sources | Lower |
 | `[training]` | Model parametric knowledge | Lowest (cannot verify) |
@@ -51,13 +106,11 @@ cd ~/.openclaw/skills/provenance-tracker
 
 ### Verify
 
-Restart your gateway and check:
+Restart your gateway and ask your agent a factual question. It should append a Sources section.
 
 ```bash
 openclaw gateway restart
 ```
-
-Ask your agent a factual question. It should append a Sources section.
 
 ## Usage
 
@@ -65,18 +118,15 @@ Ask your agent a factual question. It should append a Sources section.
 
 Once installed, the agent automatically appends source citations to substantive replies. No commands needed.
 
-Example interaction:
-
 ```
 User: What Supabase project does sub-tracker use?
 
 Agent: sub-tracker uses the Supabase project with ref
-atlcfajejgwfhealkztd [1], hosted in the default region [2].
+atlcfajejgwfhealkztd [1].
 
 ---
 Sources:
 [1] [memory] MEMORY.md, sub-tracker project section
-[2] [training] general knowledge about Supabase default regions
 ```
 
 ### Session analysis
@@ -84,16 +134,10 @@ Sources:
 Generate a provenance report from session logs:
 
 ```bash
-python3 ~/.openclaw/skills/provenance-tracker/scripts/provenance.py \
+python3 scripts/provenance.py \
   --session ~/.openclaw/agents/main/sessions/ \
   --report markdown
 ```
-
-Output includes:
-- Total sources identified
-- Source type distribution
-- Grounding ratio (% of claims with external backing)
-- Quality flags (low grounding, no web verification, memory-heavy)
 
 JSON format for programmatic use:
 
@@ -114,8 +158,6 @@ python3 scripts/verify.py \
   --sessions ~/.openclaw/agents/main/sessions/
 ```
 
-This finds every occurrence of the claim text in session history, shows the surrounding context, and lists tool calls that were executed near that point.
-
 ## Example Report
 
 ```
@@ -134,65 +176,39 @@ Total sources identified: 23
 | file_read      | 4     |
 | exec           | 3     |
 
-## Source Diversity
-
-- External (web/file/exec/browser): 15
-- User-provided: 5
-- Memory/archive: 3
-- Diversity score: 5/8 possible source types used
-- Grounding ratio: 100% of sources are externally verifiable
-
 ## Quality Flags
 
 - No issues detected. Source distribution looks healthy.
 ```
 
-## Configuration
+## Tech Stack
 
-The skill works out of the box. Optional settings in your agent's workspace:
-
-### Provenance log directory
-
-By default, provenance logs are written to `memory/provenance/YYYY-MM-DD.md`.
-Change this in SKILL.md if you prefer a different location.
-
-### Selective citation
-
-If full provenance tracking is too verbose for casual chat, edit the "When
-to Cite" section in SKILL.md to narrow the trigger conditions.
-
-## Compatibility
-
-- OpenClaw 2026.x+
-- Python 3.8+ (for analysis scripts)
-- No external dependencies
-- Works alongside all other skills
+- **Skill format**: OpenClaw AgentSkill (SKILL.md)
+- **Analysis scripts**: Python 3.8+ (no external dependencies)
+- **Compatibility**: OpenClaw 2026.x+
 
 ## File Structure
 
 ```
 provenance-tracker/
-├── SKILL.md                      # Skill instructions (loaded by agent)
-├── README.md                     # This file
-├── LICENSE                       # MIT
+├── SKILL.md              # Skill instructions (loaded by agent)
+├── README.md             # English documentation (this file)
+├── README_CN.md          # Chinese documentation
+├── LICENSE               # MIT
 ├── scripts/
-│   ├── provenance.py             # Session log analyzer and report generator
-│   └── verify.py                 # Claim verification tool
+│   ├── provenance.py     # Session log analyzer and report generator
+│   └── verify.py         # Claim verification tool
 ├── references/
-│   └── source-types.md           # Source type specifications
+│   └── source-types.md   # Source type specifications
 └── templates/
-    └── provenance-log.md         # Daily provenance log template
+    └── provenance-log.md # Daily provenance log template
 ```
 
 ## Limitations
 
-- Source tracking relies on the agent honestly self-reporting where information
-  came from. The Python scripts verify tool call history but cannot detect
-  claims the agent silently generated from training data.
-- The analysis scripts parse OpenClaw session JSONL format. Other agent
-  frameworks may need adapter code.
-- Inline citations add ~100-200 tokens per reply. Disable for cost-sensitive
-  deployments by removing the skill.
+- Source tracking relies on the agent honestly self-reporting where information came from. The Python scripts verify tool call history but cannot detect claims the agent silently generated from training data.
+- The analysis scripts parse OpenClaw session JSONL format. Other agent frameworks may need adapter code.
+- Inline citations add ~100-200 tokens per reply. Disable for cost-sensitive deployments by removing the skill.
 
 ## License
 
