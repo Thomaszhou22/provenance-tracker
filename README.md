@@ -228,7 +228,7 @@ provenance-tracker/
 
 - Source tracking relies on the agent honestly self-reporting where information came from. The Python scripts verify tool call history but cannot detect claims the agent silently generated from training data.
 - The analysis scripts parse OpenClaw session JSONL format. Other agent frameworks may need adapter code.
-- Inline citations add ~100-200 tokens per reply. Disable for cost-sensitive deployments by removing the skill.
+- Inline citations add tokens per reply (~50-100 in Standard mode, ~100-200 in Research mode). Default is Off, so there is no cost until the user explicitly enables it. Use `provenance off` to disable anytime without removing the skill.
 
 ## License
 
