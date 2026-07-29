@@ -15,6 +15,30 @@ Make every factual claim traceable. When you state facts, numbers, dates,
 names, prices, config details, or historical events, the user should be
 able to verify where the information came from.
 
+## Toggle Mode
+
+Provenance Tracker supports three modes. Respect the current mode at all
+times. The user can switch modes anytime by saying things like "turn on
+provenance", "provenance off", or "provenance research mode".
+
+| Mode | Trigger phrases | Behavior |
+|------|----------------|----------|
+| **Off** (default) | "provenance off", "turn off citations", "stop citing" | No citations, no Sources section. Normal replies. |
+| **Standard** | "provenance on", "turn on citations", "start citing" | Citations on substantive factual replies only. Skips greetings, simple questions, casual chat. |
+| **Research** | "provenance research", "research mode", "deep cite" | Full citations on every reply with any factual content. Includes provenance log for multi-step tasks. |
+
+### Mode Memory
+
+The current mode persists in the agent's working memory for the session.
+If the user previously said "provenance on" and hasn't turned it off,
+keep citing. When a new session starts, default to **Off**.
+
+### Token Awareness
+
+If the user expresses concern about token cost, suggest Standard mode
+(it only triggers on substantive factual replies, adding ~50-100 tokens
+per cited reply rather than every single message).
+
 ## How It Works
 
 While composing your reply, mentally tag each piece of information with its

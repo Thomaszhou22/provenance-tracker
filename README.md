@@ -114,11 +114,23 @@ openclaw gateway restart
 
 ## Usage
 
-### Automatic (in-chat)
+### Toggle Modes
 
-Once installed, the agent automatically appends source citations to substantive replies. No commands needed.
+Provenance Tracker has three modes. Switch anytime in conversation:
+
+| Mode | How to activate | Behavior |
+|------|----------------|----------|
+| **Off** (default) | "provenance off" | Normal replies, no citations |
+| **Standard** | "provenance on" | Citations on factual replies only |
+| **Research** | "provenance research mode" | Full citations on everything, includes provenance logs |
+
+Default is **Off** so it costs zero tokens until you explicitly turn it on.
+
+### Example (Standard mode)
 
 ```
+User: provenance on
+
 User: What Supabase project does sub-tracker use?
 
 Agent: sub-tracker uses the Supabase project with ref
@@ -127,6 +139,14 @@ atlcfajejgwfhealkztd [1].
 ---
 Sources:
 [1] [memory] MEMORY.md, sub-tracker project section
+```
+
+Turn off anytime:
+
+```
+User: provenance off
+
+Agent: Got it, citations disabled.
 ```
 
 ### Session analysis

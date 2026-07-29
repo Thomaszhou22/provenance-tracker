@@ -113,11 +113,23 @@ openclaw gateway restart
 
 ## 使用方法
 
-### 自动模式（对话中）
+### 开关模式
 
-安装后，助手会自动在实质性回复中追加来源引用，无需任何命令。
+Provenance Tracker 有三种模式，随时对话切换：
+
+| 模式 | 激活方式 | 行为 |
+|------|----------|------|
+| **关闭**（默认） | "provenance off" | 正常回复，不追加引用 |
+| **标准** | "provenance on" | 仅在事实性回复中追加引用 |
+| **研究** | "provenance research mode" | 所有回复都追加引用，包含来源日志 |
+
+默认是**关闭**，不主动消耗 token，需要时手动开启。
+
+### 示例（标准模式）
 
 ```
+用户：provenance on
+
 用户：sub-tracker 用的哪个 Supabase 项目？
 
 助手：sub-tracker 使用的 Supabase 项目 ref 是
@@ -126,6 +138,14 @@ atlcfajejgwfhealkztd [1]。
 ---
 Sources:
 [1] [memory] MEMORY.md, sub-tracker 项目部分
+```
+
+随时关闭：
+
+```
+用户：provenance off
+
+助手：好的，引用已关闭。
 ```
 
 ### 会话分析
