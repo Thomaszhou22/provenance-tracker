@@ -6,6 +6,10 @@
 
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/Thomaszhou22/provenance-tracker?style=social)](https://github.com/Thomaszhou22/provenance-tracker/stargazers)
+[![OpenClaw](https://img.shields.io/badge/OpenClaw-compatible-blue)](https://openclaw.ai)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-purple)](https://claude.ai)
+[![Cursor](https://img.shields.io/badge/Cursor-compatible-orange)](https://cursor.sh)
+[![Platform](https://img.shields.io/badge/platform-all%20agent%20platforms-green)]
 
 </div>
 
